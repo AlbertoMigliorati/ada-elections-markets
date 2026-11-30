@@ -25,23 +25,21 @@ move it most? 23 democracies, events from 1997 to June 2023.
 | `code/04_event_study.ipynb` | T1 and T2 against placebo, robustness, sensitivity, secondary analyses |
 | `code/05_prediction.ipynb` | Ridge regression with a penalized political block, leave-one-country-out validation, T3 |
 | `code/06_reaction_types.ipynb` | Principal components and Gaussian mixture of the reaction paths against placebo, with a power study |
-| `code/07_figures_tables.ipynb` | Every figure and table of the paper, and the Holm correction |
+| `code/08_figures_tables.ipynb` | Every figure and table of the paper, and the Holm correction |
 | `code/helpers.py` | Paths, every setting of the analysis, data loaders |
 | `code/analysis.py` | Functions used by the notebooks |
 | `data/` | Hand-coded inputs: `crises.csv`, `coding_rules.md`, `robustness_sets.csv`, `trigger_recheck.csv`; `index_manifest.csv`, `download_log.csv` |
-| `figures/` | Figures (PNG) and tables (CSV) of the paper, as produced by 07 |
+| `figures/` | Figures (PNG) and tables (CSV) of the paper, as produced by 08 |
 
 `data/raw/` (licensed data) and `data/derived/` (intermediate files) are not in the repository.
 
 ## How to run
 
 1. Python 3.12 and the packages of `requirements.txt` (`pip install -r requirements.txt`).
-2. Run the notebooks in order, 01 to 07 (Restart Kernel and Run All in each), or from the project folder:
+2. Run the notebooks in numerical order (Restart Kernel and Run All in each), or from the project folder:
    ```
    for nb in code/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb" --ExecutePreprocessor.timeout=-1; done
    ```
-3. Running time on one CPU: 01 a few minutes (downloads), 02 and 03 under a minute each, 04 about 2 minutes, 05 a few
-   minutes, 06 about 15 minutes (most of it the power study), 07 a few seconds.
 
 The raw data are not distributed. 01 downloads them again into `data/raw/`; the series on Yahoo Finance are revised
 over time, so a new download can differ slightly from ours (vintage 19 November 2026, hashes in

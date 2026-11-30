@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA, FIGURES = ROOT / "data", ROOT / "figures"   # figures: figures and tables of the paper, written by 07
+DATA, FIGURES = ROOT / "data", ROOT / "figures"   # figures: figures and tables of the paper, written by 08
 RAW, DERIVED = DATA / "raw", DATA / "derived"     # raw: 01 (licensed, gitignored); derived: 02-06 (gitignored)
 
 # Data vintage: the date in the name of every raw file and the (excluded) end date of every Yahoo request. Each file
