@@ -22,10 +22,8 @@ TICKERS = {"AUS": "^AXJO", "AUT": "^ATX", "BEL": "^BFX", "CAN": "^GSPTSE", "CHE"
 # External market factor: candidates in order of preference; load_external() takes the first that covers the period.
 EXTERNAL_CANDIDATES = {"^990100-USD-STRD": "MSCI World", "^GSPC": "S&P 500"}
 
-# =====================================================================================================
-# ANALYSIS SETTINGS: every number of the analysis. Notebooks import them and never redefine them.
-# Windows are in trading days relative to day 0, on each index's own calendar, unless stated otherwise.
-# =====================================================================================================
+# ANALYSIS SETTINGS: every number of the analysis; notebooks import them and never redefine them. Windows are in
+# trading days relative to day 0, on each index's own calendar, unless stated otherwise.
 SEED = 20261119
 # Sample and calendar
 EVENTS_FROM = "1997-01-01"            # events from this date on
@@ -89,6 +87,13 @@ POWER_SIZES = (2, 3, 4)               # power: size of the added reactions (resi
 POWER_SHARES = (0.1, 0.2, 0.3)        # power: share of paths with an added reaction
 POWER_REPS = 100                      # power: repetitions per scenario, size and share
 POWER_MAX_COMP = 3                    # power: most principal components used for the clusters
+# Checks of the results (07)
+MDE_POWER = 0.80                      # power of the minimum detectable effect of T2 and T3
+INFLUENCE_SHARE = 0.5                 # T1 rests on a country (or the pair): without it mean z < this share, p > ALPHA
+EURO_AREA = ("AUT", "BEL", "DEU", "ESP", "EST", "FIN", "FRA", "GRC", "IRL", "ITA", "LTU", "NLD", "PRT")
+MIN_GLOBAL_NON_EURO = 6               # g of a euro-area index from the non-euro indices only: 6 or 7 until 2004
+CLOSE_DAYS = 7                        # CALENDAR days: crises of two countries this close may share a shock
+ELECTION_WEEK = (0, 4)                # trading days of the election-week variance ratio
 
 
 def raw_file(prefix):

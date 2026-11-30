@@ -1,12 +1,14 @@
-"""Functions of the analysis notebooks (02 to 06), grouped by the notebook that first uses them."""
+"""Functions of the analysis notebooks (02 to 07), grouped by the notebook that first uses them."""
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
-from helpers import (AR_WIN, B_BOOT, CI_LEVEL, DATA, EST_WIN, EVENTS_FROM, GLOBAL_ENTRY_HISTORY, GLOBAL_MAX_STALE_DAYS,
-                     INNER_FOLDS, INVALID_CLOSES, ISR_SUNDAY_TRADING_END, ISR_TWO_SESSION_WEEKDAY, LONG_GAP_DAYS,
-                     MIN_EST_DAYS, MIN_GLOBAL, NORMAL_EXCL, N_GROUP_PERM, OUTCOME_DAYS, OVERLAP_DROP, PLACEBO_MIN_PAIRS,
-                     PLACEBO_RADIUS, POL_EXCL, PRE_VOL_WIN, PURGE_DAYS, P_MAIN, P_SEC, SAMPLE_END, SEED, STALE_ZERO_RUN,
-                     TICKERS, VOL_DDOF, load_external, load_prices)
+from helpers import (ALPHA, AR_WIN, B_BOOT, CI_LEVEL, DATA, EST_WIN, EVENTS_FROM, GLOBAL_ENTRY_HISTORY,
+                     GLOBAL_MAX_STALE_DAYS, INNER_FOLDS, INVALID_CLOSES, ISR_SUNDAY_TRADING_END,
+                     ISR_TWO_SESSION_WEEKDAY, LONG_GAP_DAYS, MDE_POWER, MIN_EST_DAYS, MIN_GLOBAL, NORMAL_EXCL,
+                     N_GROUP_PERM, N_PLACEBO_TEST, OUTCOME_DAYS, OVERLAP_DROP, PLACEBO_MIN_PAIRS, PLACEBO_RADIUS,
+                     POL_EXCL, PRE_VOL_WIN, PURGE_DAYS, P_MAIN, P_SEC, SAMPLE_END, SEED, STALE_ZERO_RUN, TICKERS,
+                     VOL_DDOF, load_external, load_prices)
 
 ANALYSIS_GROUPS = ("election", "crisis", "planned")
 CRISIS_LABELS = {"1": "crisis", "0": "planned"}            # is_crisis / new_is_crisis -> group
@@ -129,23 +131,26 @@ def span_returns(closes, t, s, entry=None):
     return np.where(ok, logp[np.maximum(it, 0)] - logp[np.maximum(i_s, 0)], np.nan)
 
 
-def build_panels(prices, political_dates, external):
+def build_panels(prices, political_dates, external, peers=None, min_global=MIN_GLOBAL):
     """One table per country on its trading calendar.
 
     r: log return between valid closes; long_gap: it spans more than LONG_GAP_DAYS calendar days; day_class.
     g: equal-weighted mean of the other indices' returns over the same span (an index enters after
-    GLOBAL_ENTRY_HISTORY valid closes; missing with fewer than MIN_GLOBAL contributors); w: return of the external
+    GLOBAL_ENTRY_HISTORY valid closes; missing with fewer than min_global contributors); w: return of the external
     series (load_external) over the same span; g_lag, w_lag: the previous observation's values.
     pol_dist: trading days to the nearest political date; est_ok: the day may enter an estimation window (not a
-    long-gap return or the day after one, more than POL_EXCL days from a political date)."""
+    long-gap return or the day after one, more than POL_EXCL days from a political date).
+    peers (07): dict country -> the only indices allowed in its g; countries not in it use all the others."""
     closes = {c: valid_closes(prices, c) for c in TICKERS}
     entry = {c: s.index[GLOBAL_ENTRY_HISTORY] for c, s in closes.items() if len(s) > GLOBAL_ENTRY_HISTORY}
     panels = {}
     for c, own in closes.items():
         t, s = own.index[1:].to_numpy(), own.index[:-1].to_numpy()
-        other = np.array([span_returns(closes[j], t, s, entry[j]) for j in entry if j != c])
+        allowed = (peers or {}).get(c)
+        other = np.array([span_returns(closes[j], t, s, entry[j]) for j in entry
+                          if j != c and (allowed is None or j in allowed)])
         n = np.isfinite(other).sum(axis=0)
-        g = np.where(n >= MIN_GLOBAL, np.nansum(other, axis=0) / np.maximum(n, 1), np.nan)
+        g = np.where(n >= min_global, np.nansum(other, axis=0) / np.maximum(n, 1), np.nan)
         w = span_returns(external, t, s)
         gap = own.index.to_series().diff().dt.days
         p = pd.DataFrame({"r": np.log(own).diff(), "long_gap": gap > LONG_GAP_DAYS,
@@ -463,3 +468,38 @@ def loco_predictions(X, y, countries, day0, n_pen=0, grid=(0.0,)):
         pred[te] = ridge_predict(X[tr], y[tr], X[te], n_pen, [lam])[0]
         chosen.append(lam)
     return pred, chosen
+
+
+# ----------------------------------------------------------------------------------------------------
+# Checks of the results (07)
+# ----------------------------------------------------------------------------------------------------
+
+def score(pool, value, col="react"):
+    """u of an event's value in its pool and the z of every pool pair as a placebo, as in 04."""
+    return pool_u((pool[col] >= value).sum(), len(pool)), norm.isf(placebo_u(pool, col))
+
+
+def placebo_null(placebo_values):
+    """N_PLACEBO_TEST x events matrix, one draw per event and sample from its placebo values; with the placebo z of
+    04 and the events in the same order, these are the draws of 04."""
+    rng = np.random.default_rng(SEED)
+    return np.column_stack([rng.choice(v, N_PLACEBO_TEST) for v in placebo_values])
+
+
+def p_upper(obs, null_means):
+    return (1 + (np.asarray(null_means) >= obs).sum()) / (1 + len(null_means))
+
+
+def mde(ci_low, ci_high, sides):
+    """Minimum detectable effect at level ALPHA (one- or two-sided) and power MDE_POWER, with the standard error of a
+    normal estimate whose CI_LEVEL interval is (ci_low, ci_high). Returns (mde, se)."""
+    se = (ci_high - ci_low) / (2 * norm.ppf(0.5 + CI_LEVEL / 2))
+    return (norm.ppf(1 - ALPHA / sides) + norm.ppf(MDE_POWER)) * se, se
+
+
+def country_mean_bootstrap(countries, values):
+    """cluster_bootstrap (same draws) of the mean over countries of each country's mean: one row per country."""
+    ids, inv = np.unique(np.asarray(countries), return_inverse=True)
+    means = np.bincount(inv, np.asarray(values, dtype=float)) / np.bincount(inv)
+    return cluster_bootstrap(ids, means, np.ones(len(ids), dtype=bool))[0]
+
