@@ -41,8 +41,6 @@ move it most? 23 democracies, events from 1997 to June 2023.
    ```
    for nb in code/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb" --ExecutePreprocessor.timeout=-1; done
    ```
-3. Running time: about 6 minutes for all the notebooks on the Nuvolos workspace (one CPU), with our raw files in
-   `data/raw/` (01 then downloads nothing); a new download adds a few minutes.
 
 The raw data are not distributed. 01 downloads them again into `data/raw/`; the series on Yahoo Finance are revised
 over time, so a new download can differ slightly from ours (vintage 19 November 2026, hashes in
