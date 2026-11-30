@@ -83,7 +83,7 @@ B_REFIT = 1000                        # country-cluster bootstrap replicates tha
 PATH_WIN = (-10, 10)                  # daily SAR path, 21 values
 PARALLEL_PCT = 95                     # percentile of the placebo eigenvalues
 K_GRID = tuple(range(1, 7))           # number of clusters by BIC; K = 1 allowed
-GMM_N_INIT = KMEANS_N_INIT = 10       # initialisations of the Gaussian mixture and of the k-means check
+GMM_N_INIT = 10                       # initialisations of the Gaussian mixture
 NAME_PEAK, NAME_QUIET = 2, 1          # naming rules for clusters
 
 
