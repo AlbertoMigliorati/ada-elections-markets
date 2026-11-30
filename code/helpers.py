@@ -63,6 +63,11 @@ N_PLACEBO_TEST = 10000                # placebo samples of the main test (one po
 VOL_MATCH_PAIRS = 100                 # robustness: pool reduced to the pairs with vol_pre closest to the event's
 UNUSUAL_U = 0.05                      # an unusual reaction: percentile u in the pool below this
 N_PLACEBO_SAMPLES = 200               # placebo samples for the |SAR| band and the placebo benchmarks of 05 and 06
+# Secondary analyses and sensitivity of the event study
+FAKE_PAIR = -15                       # falsification: the pair (day 0 - 15, day 0 - 14), outside the zone around day 0
+PERSIST_WIN = (2, 10)                 # persistence: mean |SAR| over these days after day 0
+ALT_EST_WINS = {"101 days": ((-120, -20), 65), "481 days": ((-500, -20), 312)}  # (window, minimum valid days)
+PLACEBO_RADIUS_ALT = 1460             # CALENDAR days: wider pool
 B_BOOT = 5000                         # country-cluster bootstrap replicates
 CI_LEVEL = 0.95                       # percentile intervals
 N_GROUP_PERM = 10000                  # permutations of the group label within country (crises vs elections)

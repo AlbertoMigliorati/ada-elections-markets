@@ -162,15 +162,15 @@ def build_panels(prices, political_dates, external):
     return panels
 
 
-def market_model(panel, factors=FACTORS):
-    """OLS of r on a constant and `factors` for the window EST_WIN placed around every day (est_ok days with all
-    regressors), all windows at once from cumulative sums of the cross-products. A fit needs MIN_EST_DAYS days.
+def market_model(panel, factors=FACTORS, est_win=EST_WIN, min_days=MIN_EST_DAYS):
+    """OLS of r on a constant and `factors` for the window est_win placed around every day (est_ok days with all
+    regressors), all windows at once from cumulative sums of the cross-products. A fit needs min_days days.
     Returns per day: a, one coefficient per factor, s (residual sd, one degree of freedom per coefficient), r2, n_est."""
     X = np.column_stack([np.ones(len(panel)), panel[list(factors)].to_numpy(float)])
     y = panel["r"].to_numpy(float)
     ok = panel["est_ok"].to_numpy(bool) & np.isfinite(X).all(axis=1) & np.isfinite(y)
     X, y = np.where(ok[:, None], X, 0.0), np.where(ok, y, 0.0)
-    lo, hi = np.clip(np.arange(len(y))[:, None] + np.array(EST_WIN) + [0, 1], 0, len(y)).T
+    lo, hi = np.clip(np.arange(len(y))[:, None] + np.array(est_win) + [0, 1], 0, len(y)).T
 
     def window(v):
         cum = np.concatenate([np.zeros((1, *v.shape[1:])), np.cumsum(v, axis=0)])
@@ -178,7 +178,7 @@ def market_model(panel, factors=FACTORS):
 
     xtx, xty, yy, sy = window(X[:, :, None] * X[:, None, :]), window(X * y[:, None]), window(y * y), window(y)
     n, k = np.rint(window(ok.astype(float))).astype(int), X.shape[1]
-    fit = n >= MIN_EST_DAYS
+    fit = n >= min_days
     beta = np.full((len(y), k), np.nan)
     beta[fit] = np.linalg.solve(xtx[fit], xty[fit][:, :, None])[:, :, 0]
     ssr = np.maximum(yy - (beta * xty).sum(axis=1), 0.0)
@@ -276,13 +276,13 @@ def event_outcomes(events, panels, fits, normal, thr=None):
 
 def normal_pairs(normal, thr=None):
     """Pairs (d, d+1) of consecutive trading days of a country that are both normal: country, date (d), date1, pos (d's
-    trading-day position), day_class (of d), r0 = |AR(d)|, r1 = |AR(d+1)|, react = max(r0, r1) and, if thresholds are
-    given, above_<name>_0 / _1 (each day against the threshold of its own class)."""
+    trading-day position), day_class (of d), r0 = |AR(d)|, r1 = |AR(d+1)|, react = max(r0, r1), car = AR(d) + AR(d+1)
+    and, if thresholds are given, above_<name>_0 / _1 (each day against the threshold of its own class)."""
     nd = normal.sort_values(["country", "date"]).reset_index(drop=True)
     nxt = nd.groupby("country").shift(-1)
     out = nd[["country", "date", "day_class"]].assign(date1=nxt["date"], pos=nd.groupby("country").cumcount(),
                                                       r0=nd["ar"].abs(), r1=nxt["ar"].abs())
-    out["react"] = np.fmax(out["r0"], out["r1"])
+    out["react"], out["car"] = np.fmax(out["r0"], out["r1"]), nd["ar"] + nxt["ar"]
     if thr is not None:
         q = thr.set_index(["country", "day_class"]).reindex(pd.MultiIndex.from_frame(nd[["country", "day_class"]]))
         for name in QUANTILES:
@@ -291,11 +291,11 @@ def normal_pairs(normal, thr=None):
     return out[nd["normal"].astype(bool) & nxt["normal"].eq(True)].reset_index(drop=True)
 
 
-def placebo_pool(pairs, country, day0, day_class0):
-    """The pairs of the event's country whose d has day 0's class and lies within PLACEBO_RADIUS calendar days of
-    day 0 (at least PLACEBO_MIN_PAIRS of them)."""
+def placebo_pool(pairs, country, day0, day_class0, radius=PLACEBO_RADIUS):
+    """The pairs of the event's country whose d has day 0's class and lies within `radius` calendar days of day 0
+    (at least PLACEBO_MIN_PAIRS of them)."""
     pool = pairs[(pairs["country"] == country) & (pairs["day_class"] == day_class0)
-                 & ((pairs["date"] - pd.Timestamp(day0)).abs().dt.days <= PLACEBO_RADIUS)]
+                 & ((pairs["date"] - pd.Timestamp(day0)).abs().dt.days <= radius)]
     if len(pool) < PLACEBO_MIN_PAIRS:
         raise ValueError(f"{country} {day0}: only {len(pool)} placebo pairs")
     return pool
