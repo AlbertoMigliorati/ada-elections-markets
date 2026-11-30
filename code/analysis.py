@@ -274,17 +274,20 @@ def event_outcomes(events, panels, fits, normal, thr=None):
 # Placebo, tests and bootstrap (04 onwards)
 # ----------------------------------------------------------------------------------------------------
 
-def normal_pairs(normal, thr):
-    """Pairs (d, d+1) of consecutive trading days of a country that are both normal: country, date (d), date1,
-    day_class (of d), react = max(|AR(d)|, |AR(d+1)|) and, per threshold, above_<name>_0 / _1 (each day against
-    the threshold of its own class)."""
+def normal_pairs(normal, thr=None):
+    """Pairs (d, d+1) of consecutive trading days of a country that are both normal: country, date (d), date1, pos (d's
+    trading-day position), day_class (of d), r0 = |AR(d)|, r1 = |AR(d+1)|, react = max(r0, r1) and, if thresholds are
+    given, above_<name>_0 / _1 (each day against the threshold of its own class)."""
     nd = normal.sort_values(["country", "date"]).reset_index(drop=True)
     nxt = nd.groupby("country").shift(-1)
-    out = nd[["country", "date", "day_class"]].assign(date1=nxt["date"], react=np.fmax(nd["ar"].abs(), nxt["ar"].abs()))
-    q = thr.set_index(["country", "day_class"]).reindex(pd.MultiIndex.from_frame(nd[["country", "day_class"]]))
-    for name in QUANTILES:
-        above = pd.Series(nd["ar"].abs().to_numpy() > q[name].to_numpy())
-        out[f"above_{name}_0"], out[f"above_{name}_1"] = above, above.groupby(nd["country"]).shift(-1).eq(True)
+    out = nd[["country", "date", "day_class"]].assign(date1=nxt["date"], pos=nd.groupby("country").cumcount(),
+                                                      r0=nd["ar"].abs(), r1=nxt["ar"].abs())
+    out["react"] = np.fmax(out["r0"], out["r1"])
+    if thr is not None:
+        q = thr.set_index(["country", "day_class"]).reindex(pd.MultiIndex.from_frame(nd[["country", "day_class"]]))
+        for name in QUANTILES:
+            above = pd.Series(out["r0"].to_numpy() > q[name].to_numpy())
+            out[f"above_{name}_0"], out[f"above_{name}_1"] = above, above.groupby(nd["country"]).shift(-1).eq(True)
     return out[nd["normal"].astype(bool) & nxt["normal"].eq(True)].reset_index(drop=True)
 
 
@@ -303,12 +306,25 @@ def placebo_rate(pool, name, days):
     return np.logical_or.reduce([pool[f"above_{name}_{k}"].to_numpy() for k in days]).mean()
 
 
-def event_strong(ev, thr, name, days):
-    """1 if |AR(k)| of an event is above the threshold of day k's class for some k in `days` (columns ar<k>, class<k>)."""
-    q = thr.set_index(["country", "day_class"])[name]
-    return np.logical_or.reduce([ev[f"ar{k}"].abs().to_numpy()
-                                 > q.reindex(pd.MultiIndex.from_arrays([ev["country"], ev[f"class{k}"]])).to_numpy()
-                                 for k in days]).astype(int)
+def pool_u(k, n):
+    """Percentile of a reaction in a pool of n pairs, k of which react at least as much: (k + 1/2) / (n + 1), between
+    0 and 1 and uniform with mean 1/2 when the reaction is one more draw from the pool."""
+    return (np.asarray(k) + 0.5) / (np.asarray(n) + 1)
+
+
+def placebo_u(pool, col="react"):
+    """u of every pair j of a pool, as if j were an event: against the pool without the pairs whose d lies from
+    NORMAL_EXCL + 1 trading days before d_j to NORMAL_EXCL after it, the pairs that the normal-day rule removes around
+    an event's day 0 (j itself and every pair sharing a day with it included)."""
+    pos, v = pool["pos"].to_numpy(), pool[col].to_numpy()
+    if (np.diff(pos) <= 0).any():
+        raise ValueError("pool not sorted by date")
+    lo = np.searchsorted(pos, pos - NORMAL_EXCL - 1, side="left")
+    hi = np.searchsorted(pos, pos + NORMAL_EXCL, side="right")
+    idx = lo[:, None] + np.arange(2 * NORMAL_EXCL + 2)
+    near = (idx < hi[:, None]) & (v[np.minimum(idx, len(v) - 1)] >= v[:, None])
+    k_all = len(v) - np.searchsorted(np.sort(v), v, side="left")
+    return pool_u(k_all - near.sum(axis=1), len(v) - (hi - lo))
 
 
 def poisson_binomial_upper(k, probs):

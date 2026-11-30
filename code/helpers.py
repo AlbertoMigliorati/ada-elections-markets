@@ -59,6 +59,10 @@ MAJORITY_SHARE = 0.5                  # minority if the cabinet parties hold few
 # Event study and placebo
 PLACEBO_RADIUS = 730                  # CALENDAR days around day 0 for the matched pool
 PLACEBO_MIN_PAIRS = 100               # every pool must have at least this many pairs
+N_PLACEBO_TEST = 10000                # placebo samples of the main test (one pool pair per event)
+VOL_MATCH_PAIRS = 100                 # robustness: pool reduced to the pairs with vol_pre closest to the event's
+UNUSUAL_U = 0.05                      # an unusual reaction: percentile u in the pool below this
+N_PLACEBO_SAMPLES = 200               # placebo samples for the |SAR| band and the placebo benchmarks of 05 and 06
 B_BOOT = 5000                         # country-cluster bootstrap replicates
 CI_LEVEL = 0.95                       # percentile intervals
 N_GROUP_PERM = 10000                  # permutations of the group label within country (crises vs elections)
@@ -70,7 +74,6 @@ INNER_FOLDS = 5                       # GroupKFold by country for the penalty
 N_PERM = 999                          # permutations of the political block
 # Reaction types
 PATH_WIN = (-10, 10)                  # daily SAR path, 21 values
-N_PLACEBO_SAMPLES = 200               # placebo samples of the same size
 PARALLEL_PCT = 95                     # percentile of the placebo eigenvalues
 K_GRID = tuple(range(1, 7))           # number of clusters by BIC; K = 1 allowed
 GMM_N_INIT = KMEANS_N_INIT = 10       # initialisations of the Gaussian mixture and of the k-means check
