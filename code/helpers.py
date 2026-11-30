@@ -75,8 +75,10 @@ ALPHA = 0.05                          # Holm correction across the main tests
 COVID_WINDOW = ("2020-02-24", "2020-03-31")  # robustness: events with day 0 or +1 inside are dropped
 # Prediction
 PURGE_DAYS = 7                        # CALENDAR days: training events this close to a test event are removed
-INNER_FOLDS = 5                       # GroupKFold by country for the penalty
-N_PERM = 999                          # permutations of the political block
+INNER_FOLDS = 5                       # folds of whole countries for the penalty
+RIDGE_GRID = tuple(10 ** (k / 2) for k in range(-4, 13))  # political block: 0.01 to 10^6 (block practically off)
+N_PERM = 999                          # permutations of the political block (T3)
+B_REFIT = 1000                        # country-cluster bootstrap replicates that refit the whole validation
 # Reaction types
 PATH_WIN = (-10, 10)                  # daily SAR path, 21 values
 PARALLEL_PCT = 95                     # percentile of the placebo eigenvalues

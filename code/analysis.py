@@ -3,10 +3,10 @@ import numpy as np
 import pandas as pd
 
 from helpers import (AR_WIN, B_BOOT, CI_LEVEL, DATA, EST_WIN, EVENTS_FROM, GLOBAL_ENTRY_HISTORY, GLOBAL_MAX_STALE_DAYS,
-                     INVALID_CLOSES, ISR_SUNDAY_TRADING_END, ISR_TWO_SESSION_WEEKDAY, LONG_GAP_DAYS, MIN_EST_DAYS,
-                     MIN_GLOBAL, N_GROUP_PERM, NORMAL_EXCL, OUTCOME_DAYS, OVERLAP_DROP, P_MAIN, P_SEC,
-                     PLACEBO_MIN_PAIRS, PLACEBO_RADIUS, POL_EXCL, PRE_VOL_WIN, PURGE_DAYS, SAMPLE_END, SEED,
-                     STALE_ZERO_RUN, TICKERS, VOL_DDOF, load_external, load_prices)
+                     INNER_FOLDS, INVALID_CLOSES, ISR_SUNDAY_TRADING_END, ISR_TWO_SESSION_WEEKDAY, LONG_GAP_DAYS,
+                     MIN_EST_DAYS, MIN_GLOBAL, NORMAL_EXCL, N_GROUP_PERM, OUTCOME_DAYS, OVERLAP_DROP, PLACEBO_MIN_PAIRS,
+                     PLACEBO_RADIUS, POL_EXCL, PRE_VOL_WIN, PURGE_DAYS, P_MAIN, P_SEC, SAMPLE_END, SEED, STALE_ZERO_RUN,
+                     TICKERS, VOL_DDOF, load_external, load_prices)
 
 ANALYSIS_GROUPS = ("election", "crisis", "planned")
 CRISIS_LABELS = {"1": "crisis", "0": "planned"}            # is_crisis / new_is_crisis -> group
@@ -382,7 +382,7 @@ def draw_placebo_paths(pool_paths, rng):
 
 
 # ----------------------------------------------------------------------------------------------------
-# Prediction: leave-one-country-out folds and permutations (05)
+# Prediction: ridge with a penalized block, leave-one-country-out validation, permutations (05)
 # ----------------------------------------------------------------------------------------------------
 
 def outer_folds(countries, day0):
@@ -405,3 +405,56 @@ def permute_block(block, cells, rng):
         idx = np.flatnonzero(cells == cell)
         out[idx] = block[idx[rng.permutation(len(idx))]]
     return out
+
+
+def group_folds(groups, k):
+    """Fold (0 to k-1) of every row, whole groups per fold, with the greedy rule of GroupKFold: groups by decreasing
+    size (ties by name), each to the fold with the fewest rows so far (ties: the lowest fold). Written out so that the
+    folds do not depend on the scikit-learn version, whose tie-breaking differs between releases."""
+    names, sizes = np.unique(groups, return_counts=True)
+    load, fold_of = np.zeros(k), {}
+    for i in sorted(range(len(names)), key=lambda i: (-sizes[i], names[i])):
+        fold_of[names[i]] = int(np.argmin(load))
+        load[fold_of[names[i]]] += sizes[i]
+    return np.array([fold_of[g] for g in groups])
+
+
+def ridge_fit(Xtr, ytr, n_pen, lams):
+    """Least squares of y on an intercept and the columns of Xtr; the last n_pen columns are standardized with the
+    training mean and sd and penalized by each lam of lams (the others are not penalized). Returns (beta of shape
+    (len(lams), 1 + columns), mean, sd) of the penalized columns."""
+    k = Xtr.shape[1] - n_pen
+    mu, sd = Xtr[:, k:].mean(axis=0), Xtr[:, k:].std(axis=0)
+    sd = np.where(sd > 0, sd, 1.0)
+    A = np.column_stack([np.ones(len(Xtr)), Xtr[:, :k], (Xtr[:, k:] - mu) / sd])
+    lams = np.atleast_1d(np.asarray(lams, dtype=float))
+    P = np.diag(np.r_[np.zeros(1 + k), np.ones(n_pen)])
+    beta = np.linalg.pinv(A.T @ A + lams[:, None, None] * P) @ (A.T @ ytr)      # pinv: a collinear sample still fits
+    return beta, mu, sd
+
+
+def ridge_predict(Xtr, ytr, Xte, n_pen, lams):
+    """Predictions on Xte, one row per penalty in lams (see ridge_fit)."""
+    beta, mu, sd = ridge_fit(Xtr, ytr, n_pen, lams)
+    k = Xte.shape[1] - n_pen
+    return beta @ np.column_stack([np.ones(len(Xte)), Xte[:, :k], (Xte[:, k:] - mu) / sd]).T
+
+
+def choose_penalty(X, y, groups, n_pen, grid):
+    """Penalty of grid with the smallest squared error pooled over INNER_FOLDS group folds (ties: the larger one)."""
+    fold = group_folds(groups, INNER_FOLDS)
+    sse = sum(((ridge_predict(X[fold != j], y[fold != j], X[fold == j], n_pen, grid) - y[fold == j]) ** 2).sum(axis=1)
+              for j in range(INNER_FOLDS))
+    return grid[len(grid) - 1 - int(np.argmin(sse[::-1]))]
+
+
+def loco_predictions(X, y, countries, day0, n_pen=0, grid=(0.0,)):
+    """Out-of-fold predictions of the leave-one-country-out folds of outer_folds (purged); with n_pen > 0 the penalty
+    is chosen in every training set by choose_penalty. Returns (predictions, penalties chosen)."""
+    pred, chosen = np.full(len(y), np.nan), []
+    for f in outer_folds(countries, day0):
+        tr, te = f["train"], f["test"]
+        lam = choose_penalty(X[tr], y[tr], countries[tr], n_pen, np.asarray(grid)) if n_pen else 0.0
+        pred[te] = ridge_predict(X[tr], y[tr], X[te], n_pen, [lam])[0]
+        chosen.append(lam)
+    return pred, chosen
