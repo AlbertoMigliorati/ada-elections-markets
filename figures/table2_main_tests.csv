@@ -1,0 +1,4 @@
+test,question,statistic,sided,N,value,ci_low,ci_high,p,p_holm,reject_at_alpha
+T1,crises move the index more than ordinary days,mean z,one-sided,76,0.2884651769035919,0.0018775137940575,0.5914599740167551,0.0068993100689931,0.020697930206979298,True
+T2,crises and elections move it differently,difference of mean z,two-sided,220,-0.0402448667278711,-0.4307460792141381,0.3576219013108014,0.7852214778522147,0.7852214778522147,False
+T3,political facts improve the prediction,delta MSE,one-sided,220,0.0037123485145405,-0.0989832180772216,0.103079982946793,0.073,0.146,False
