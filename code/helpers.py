@@ -85,6 +85,10 @@ PARALLEL_PCT = 95                     # percentile of the placebo eigenvalues
 K_GRID = tuple(range(1, 7))           # number of clusters by BIC; K = 1 allowed
 GMM_N_INIT = 10                       # initialisations of the Gaussian mixture
 NAME_PEAK, NAME_QUIET = 2, 1          # naming rules for clusters
+POWER_SIZES = (2, 3, 4)               # power: size of the added reactions (residual sd)
+POWER_SHARES = (0.1, 0.2, 0.3)        # power: share of paths with an added reaction
+POWER_REPS = 100                      # power: repetitions per scenario, size and share
+POWER_MAX_COMP = 3                    # power: most principal components used for the clusters
 
 
 def raw_file(prefix):
