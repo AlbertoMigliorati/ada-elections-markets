@@ -1,0 +1,22 @@
+country,election_date,round,source_url
+ESP,2023-07-23,single,https://en.wikipedia.org/wiki/2023_national_electoral_calendar
+NZL,2023-10-14,single,https://en.wikipedia.org/wiki/2023_national_electoral_calendar
+CHE,2023-10-22,single,https://en.wikipedia.org/wiki/2023_national_electoral_calendar
+NLD,2023-11-22,single,https://en.wikipedia.org/wiki/2023_national_electoral_calendar
+PRT,2024-03-10,single,https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+BEL,2024-06-09,single,https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+GBR,2024-07-04,single,https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+FRA,2024-07-07,second round (ParlGov convention),https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+AUT,2024-09-29,single,https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+LTU,2024-10-13,first round (ParlGov convention),https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+JPN,2024-10-27,single,https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+IRL,2024-11-29,single,https://en.wikipedia.org/wiki/2024_national_electoral_calendar
+DEU,2025-02-23,single,https://en.wikipedia.org/wiki/2025_national_electoral_calendar
+CAN,2025-04-28,single,https://en.wikipedia.org/wiki/2025_national_electoral_calendar
+AUS,2025-05-03,single,https://en.wikipedia.org/wiki/2025_national_electoral_calendar
+PRT,2025-05-18,single,https://en.wikipedia.org/wiki/2025_national_electoral_calendar
+NLD,2025-10-29,single,https://en.wikipedia.org/wiki/2025_national_electoral_calendar
+JPN,2026-02-08,single,https://en.wikipedia.org/wiki/2026_national_electoral_calendar
+DNK,2026-03-24,single,https://en.wikipedia.org/wiki/2026_national_electoral_calendar
+SWE,2026-09-13,single,https://en.wikipedia.org/wiki/2026_national_electoral_calendar
+ISR,2026-10-27,single,https://en.wikipedia.org/wiki/2026_national_electoral_calendar

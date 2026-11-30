@@ -94,6 +94,7 @@ EURO_AREA = ("AUT", "BEL", "DEU", "ESP", "EST", "FIN", "FRA", "GRC", "IRL", "ITA
 MIN_GLOBAL_NON_EURO = 6               # g of a euro-area index from the non-euro indices only: 6 or 7 until 2004
 CLOSE_DAYS = 7                        # CALENDAR days: crises of two countries this close may share a shock
 ELECTION_WEEK = (0, 4)                # trading days of the election-week variance ratio
+MIN_TYPE_EVENTS = 5                   # after the sample: fewer crises in a type group -> type pattern not testable
 
 
 def raw_file(prefix):
