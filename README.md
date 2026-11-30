@@ -1,1 +1,54 @@
-# ada-elections-markets
+# Elections, government crises and national stock markets
+
+Advanced Data Analytics, HEC Lausanne, autumn 2026. Individual project of Alberto Migliorati.
+
+**Question.** Do parliamentary elections and government crises move the national stock index more than an ordinary day
+of the same country, do crises move it more than elections, and can facts known before the event predict which events
+move it most? 23 democracies, events from 1997 to June 2023.
+
+**Design in short.**
+- Events: parliamentary elections and cabinet changes from ParlGov; each cabinet change hand-coded as a crisis, a planned
+  change or ambiguous, with a trigger date and its source (`data/crises.csv`, rules in `data/coding_rules.md`).
+- Abnormal returns: market model of each national index on the other 22 indices and an external factor (MSCI World),
+  fitted on a window that ends 20 trading days before the event.
+- Main test: the reaction of an event (largest |abnormal return| of day 0 and day +1) is ranked among the ordinary days
+  of the same country within two years; the mean score of a group is compared with placebo samples of ordinary days
+  (T1, T2). Prediction of the score out of sample, leaving one country out (T3). Holm correction across T1, T2, T3.
+
+## Repository
+
+| Path | Content |
+|---|---|
+| `code/01_get_data.ipynb` | Downloads ParlGov, the 23 indices and the external factor once into `data/raw/`, with hashes in `data/download_log.csv` |
+| `code/02_events_features.ipynb` | Events, day 0 and day +1 on each trading calendar, eligibility, overlaps, predictors known on day 0 |
+| `code/03_abnormal_returns.ipynb` | Market model, normal days, thresholds, abnormal returns and outcomes of every event |
+| `code/04_event_study.ipynb` | T1 and T2 against placebo, robustness, sensitivity, secondary analyses |
+| `code/05_prediction.ipynb` | Ridge regression with a penalized political block, leave-one-country-out validation, T3 |
+| `code/06_reaction_types.ipynb` | Principal components and Gaussian mixture of the reaction paths against placebo, with a power study |
+| `code/07_figures_tables.ipynb` | Every figure and table of the paper, and the Holm correction |
+| `code/helpers.py` | Paths, every setting of the analysis, data loaders |
+| `code/analysis.py` | Functions used by the notebooks |
+| `data/` | Hand-coded inputs: `crises.csv`, `coding_rules.md`, `robustness_sets.csv`, `trigger_recheck.csv`; `index_manifest.csv`, `download_log.csv` |
+| `figures/` | Figures (PNG) and tables (CSV) of the paper, as produced by 07 |
+
+`data/raw/` (licensed data) and `data/derived/` (intermediate files) are not in the repository.
+
+## How to run
+
+1. Python 3.12 and the packages of `requirements.txt` (`pip install -r requirements.txt`).
+2. Run the notebooks in order, 01 to 07 (Restart Kernel and Run All in each), or from the project folder:
+   ```
+   for nb in code/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb" --ExecutePreprocessor.timeout=-1; done
+   ```
+3. Running time on one CPU: 01 a few minutes (downloads), 02 and 03 under a minute each, 04 about 2 minutes, 05 a few
+   minutes, 06 about 15 minutes (most of it the power study), 07 a few seconds.
+
+The raw data are not distributed. 01 downloads them again into `data/raw/`; the series on Yahoo Finance are revised
+over time, so a new download can differ slightly from ours (vintage 19 November 2026, hashes in
+`data/download_log.csv`) and the results with it. With our raw files in `data/raw/`, 01 checks their hashes and
+downloads nothing, and every result is reproduced exactly (fixed seed in `helpers.SEED`).
+
+## Settings
+
+Every number of the analysis (windows, thresholds, sample sizes of the placebo and bootstrap procedures, seeds) is
+in `code/helpers.py`; the notebooks import them and never redefine them.

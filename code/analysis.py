@@ -1,4 +1,4 @@
-"""Functions shared by more than one analysis notebook (02 onwards)."""
+"""Functions of the analysis notebooks (02 to 06), grouped by the notebook that first uses them."""
 import numpy as np
 import pandas as pd
 
@@ -84,7 +84,8 @@ def apply_robustness_set(events, set_name, outcomes=None):
         alt = events[(events["variant"] == set_name) & events["event_id"].isin(new_day0)]
         if len(alt) != len(new_day0):
             raise ValueError(f"{set_name}: events table lacks the alternative day-0 rows")
-        ev = pd.concat([ev[~ev["event_id"].isin(rs.loc[rs["action"] == "drop", "event_id"]) & ~ev["event_id"].isin(new_day0)],
+        dropped = rs.loc[rs["action"] == "drop", "event_id"]
+        ev = pd.concat([ev[~ev["event_id"].isin(dropped) & ~ev["event_id"].isin(new_day0)],
                         alt])
         ev = ev.assign(group=ev["event_id"].map(relabel.set_index("event_id")["new_is_crisis"].map(CRISIS_LABELS))
                        .fillna(ev["group"]))
@@ -157,7 +158,8 @@ def build_panels(prices, political_dates, external):
             raise ValueError(f"{c}: a political trading day is not on the trading calendar")
         idx = np.arange(len(own))
         p["pol_dist"] = (np.abs(idx[:, None] - pol[None, :]).min(axis=1) if len(pol) else np.inf)
-        p["est_ok"] = p["r"].notna() & ~p["long_gap"] & ~p["long_gap"].shift(fill_value=False) & (p["pol_dist"] > POL_EXCL)
+        p["est_ok"] = (p["r"].notna() & ~p["long_gap"] & ~p["long_gap"].shift(fill_value=False)
+                       & (p["pol_dist"] > POL_EXCL))
         panels[c] = p
     return panels
 
@@ -165,7 +167,8 @@ def build_panels(prices, political_dates, external):
 def market_model(panel, factors=FACTORS, est_win=EST_WIN, min_days=MIN_EST_DAYS):
     """OLS of r on a constant and `factors` for the window est_win placed around every day (est_ok days with all
     regressors), all windows at once from cumulative sums of the cross-products. A fit needs min_days days.
-    Returns per day: a, one coefficient per factor, s (residual sd, one degree of freedom per coefficient), r2, n_est."""
+    Returns per day: a, one coefficient per factor, s (residual sd, one degree of freedom per coefficient), r2,
+    n_est."""
     X = np.column_stack([np.ones(len(panel)), panel[list(factors)].to_numpy(float)])
     y = panel["r"].to_numpy(float)
     ok = panel["est_ok"].to_numpy(bool) & np.isfinite(X).all(axis=1) & np.isfinite(y)
@@ -259,9 +262,11 @@ def event_outcomes(events, panels, fits, normal, thr=None):
                "drop_reason": reason, "s": f["s"].iloc[t0], "n_est": f["n_est"].iloc[t0],
                "long_gap": bool(p["long_gap"].iloc[[d for d in days if d < len(p)]].any())}
         if not reason:
-            row |= {f"{x}{k}": v / (f["s"].iloc[t0] if x == "sar" else 1) for k, v in ar_k.items() for x in ("ar", "sar")}
+            row |= {f"{x}{k}": v / (f["s"].iloc[t0] if x == "sar" else 1)
+                    for k, v in ar_k.items() for x in ("ar", "sar")}
             row |= {f"strong{name[1:]}": int(any(abs(ar_k[k]) > q.loc[(e.country, p["day_class"].iloc[d]), name]
-                                                 for k, d in zip(OUTCOME_DAYS, days))) for name in QUANTILES if q is not None}
+                                                 for k, d in zip(OUTCOME_DAYS, days)))
+                    for name in QUANTILES if q is not None}
             pre = ar[(rel >= PRE_VOL_WIN[0]) & (rel <= PRE_VOL_WIN[1])]
             row["vol_pre"] = np.log(np.std(pre, ddof=VOL_DDOF) / sd_c[e.country])     # NaN if an AR is missing
             paths.append(pd.DataFrame({"event_id": e.event_id, "variant": e.variant, "rel_day": rel, "ar": ar,

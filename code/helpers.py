@@ -4,8 +4,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA, FIGURES = ROOT / "data", ROOT / "figures"
-RAW, DERIVED = DATA / "raw", DATA / "derived"     # derived: written by notebooks 02-06, gitignored
+DATA, FIGURES = ROOT / "data", ROOT / "figures"   # figures: figures and tables of the paper, written by 07
+RAW, DERIVED = DATA / "raw", DATA / "derived"     # raw: 01 (licensed, gitignored); derived: 02-06 (gitignored)
 
 # Data vintage: the date in the name of every raw file and the (excluded) end date of every Yahoo request. Each file
 # is downloaded once by 01_get_data; the day it was actually downloaded is in data/download_log.csv.
