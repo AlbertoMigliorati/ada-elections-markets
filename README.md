@@ -34,6 +34,25 @@ move it most? 23 democracies, events from 1997 to June 2023.
 
 `data/raw/` (licensed data) and `data/derived/` (intermediate files) are not in the repository.
 
+**Figures and tables of the paper.** Figures 1 to 6 are `figures/figure1_*.png` to `figures/figure6_*.png`. The tables
+are numbered in the order of the paper, which differs from the file names:
+
+| Paper | File in `figures/` (`.csv` and `.tex`) |
+|---|---|
+| Table 1 | `table1_sample_flow` |
+| Table 2 (a), (b), (c) | `table2_main_tests`, `table2b_groups_vs_placebo`, `table2c_holm_five_tests` |
+| Table 3 | `table3_robustness_T1` |
+| Table 4 | `table7b_key_checks` (all checks: `table7_checks`) |
+| Table 5 | `table4_secondary` |
+| Table 6 | `tableA3_minimum_detectable_effects` |
+| Table 7 | `tableA4_country_weight` |
+| Table 8 | `tableA7_crises_by_type` |
+| Table 9 | `table6_associations` |
+| Table 10 | `tableA8_crises_after_sample` |
+
+The other tables (`table5_unusual_reactions`, `tableA1`, `tableA2`, `tableA5`, `tableA6`) are in `figures/` and
+are not printed in the paper.
+
 ## How to run
 
 1. Python 3.12 and the packages of `requirements.txt` (`pip install -r requirements.txt`).
@@ -46,10 +65,11 @@ move it most? 23 democracies, events from 1997 to June 2023.
    Nothing beyond the workspace is needed (no GPU, no credentials, no other licences). Without the raw files, 01 also
    needs internet access to download ParlGov and the Yahoo Finance series, which adds the download time.
 
-The raw data are not distributed. 01 downloads them again into `data/raw/`; the series on Yahoo Finance are revised
-over time, so a new download can differ slightly from ours (vintage 19 November 2026, hashes in
-`data/download_log.csv`) and the results with it. With our raw files in `data/raw/`, 01 checks their hashes and
-downloads nothing, and every result is reproduced exactly (fixed seed in `helpers.SEED`).
+The raw data are not distributed. 01 downloads them again into `data/raw/` and checks every file against the hashes
+of our download (vintage 19 November 2026, `data/download_log.csv`). The series on Yahoo Finance are revised over
+time: if a new download differs from ours, 01 stops instead of running the analysis on different data. With our raw
+files in `data/raw/`, 01 checks their hashes and downloads nothing, and every result is reproduced exactly (fixed
+seed in `helpers.SEED`).
 
 ## Settings
 
