@@ -25,7 +25,7 @@ move it most? 23 democracies, events from 1997 to June 2023.
 | `code/04_event_study.ipynb` | T1 and T2 against placebo, robustness, sensitivity, secondary analyses |
 | `code/05_prediction.ipynb` | Ridge regression with a penalized political block, leave-one-country-out validation, T3 |
 | `code/06_reaction_types.ipynb` | Principal components and Gaussian mixture of the reaction paths against placebo, with a power study |
-| `code/07_validation.ipynb` | Checks of the results: minimum detectable effects of T2 and T3, weight of each country in T1, euro-area peers, alternative trigger dates, crises close in time, election-week variance, T1 on the crises after the sample (July 2023 to October 2026) |
+| `code/07_validation.ipynb` | Checks of the results: minimum detectable effects of T2 and T3, weight of each country in T1, euro-area peers, alternative trigger dates, crises close in time, election-week variance, T1 on the crises after the sample (July 2023 to October 2026), crises against planned changes, same-weekday pools |
 | `code/08_figures_tables.ipynb` | Every figure and table of the paper, and the Holm correction |
 | `code/helpers.py` | Paths, every setting of the analysis, data loaders |
 | `code/analysis.py` | Functions used by the notebooks |
