@@ -32,7 +32,7 @@ MIN_HISTORY = 270                     # trading days of index history needed bef
 OVERLAP_DROP = 1                      # same-country day 0 at most this far apart: keep the earlier
 LONG_GAP_DAYS = 4                     # CALENDAR days: a longer return is a long-gap return
 ISR_TWO_SESSION_WEEKDAY = 0           # Monday: the Israeli return spans two sessions (Sunday missing)
-ISR_SUNDAY_TRADING_END = "2025-12-28" # last Sunday-Thursday week of TASE (after the sample)
+ISR_SUNDAY_TRADING_END = "2025-12-28" # last Sunday-Thursday week of TASE (only the events after the sample reach it)
 # Returns
 STALE_ZERO_RUN = 2                    # runs of >= this many zero returns: the repeated closes are removed
 INVALID_CLOSES = {"GRC": [("2014-12-19", "2015-05-12")]}  # not the index (checked against the Athens Exchange lists)
@@ -95,6 +95,7 @@ MIN_GLOBAL_NON_EURO = 6               # g of a euro-area index from the non-euro
 CLOSE_DAYS = 7                        # CALENDAR days: crises of two countries this close may share a shock
 ELECTION_WEEK = (0, 4)                # trading days of the election-week variance ratio
 MIN_TYPE_EVENTS = 5                   # after the sample: fewer crises in a type group -> type pattern not testable
+POST_END = "2026-10-31"               # events after the sample coded to this date; their normal days end here
 
 
 def raw_file(prefix):

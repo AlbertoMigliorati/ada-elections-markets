@@ -7,8 +7,8 @@ of the same country, do crises move it more than elections, and can facts known 
 move it most? 23 democracies, events from 1997 to June 2023.
 
 **Design in short.**
-- Events: parliamentary elections and cabinet changes from ParlGov; each cabinet change hand-coded as a crisis, a planned
-  change or ambiguous, with a trigger date and its source (`data/crises.csv`, rules in `data/coding_rules.md`).
+- Events: parliamentary elections and cabinet changes from ParlGov; each cabinet change hand-coded as a crisis, a
+  planned change or ambiguous, with a trigger date and its source (`data/crises.csv`, rules in `data/coding_rules.md`).
 - Abnormal returns: market model of each national index on the other 22 indices and an external factor (MSCI World),
   fitted on a window that ends 20 trading days before the event.
 - Main test: the reaction of an event (largest |abnormal return| of day 0 and day +1) is ranked among the ordinary days
@@ -25,11 +25,11 @@ move it most? 23 democracies, events from 1997 to June 2023.
 | `code/04_event_study.ipynb` | T1 and T2 against placebo, robustness, sensitivity, secondary analyses |
 | `code/05_prediction.ipynb` | Ridge regression with a penalized political block, leave-one-country-out validation, T3 |
 | `code/06_reaction_types.ipynb` | Principal components and Gaussian mixture of the reaction paths against placebo, with a power study |
-| `code/07_validation.ipynb` | Checks of the results: minimum detectable effects of T2 and T3, weight of each country in T1, euro-area peers, alternative trigger dates, crises close in time, election-week variance |
+| `code/07_validation.ipynb` | Checks of the results: minimum detectable effects of T2 and T3, weight of each country in T1, euro-area peers, alternative trigger dates, crises close in time, election-week variance, T1 on the crises after the sample (July 2023 to October 2026) |
 | `code/08_figures_tables.ipynb` | Every figure and table of the paper, and the Holm correction |
 | `code/helpers.py` | Paths, every setting of the analysis, data loaders |
 | `code/analysis.py` | Functions used by the notebooks |
-| `data/` | Hand-coded inputs: `crises.csv`, `coding_rules.md`, `robustness_sets.csv`, `trigger_recheck.csv`; `index_manifest.csv`, `download_log.csv` |
+| `data/` | Hand-coded inputs: `crises.csv`, `coding_rules.md`, `robustness_sets.csv`, `trigger_recheck.csv`, `events_2023_2026.csv` and `elections_2023_2026.csv` (after the sample); `index_manifest.csv`, `download_log.csv` |
 | `figures/` | Figures (PNG) and tables (CSV) of the paper, as produced by 08 |
 
 `data/raw/` (licensed data) and `data/derived/` (intermediate files) are not in the repository.

@@ -226,15 +226,15 @@ def pre_volatility(panel, fits, positions, sd_c):
     return np.log(np.std(ar, axis=1, ddof=VOL_DDOF) / sd_c)
 
 
-def normal_days(panels, fits):
-    """One-day AR of every trading day from EVENTS_FROM to SAMPLE_END (model fitted around that day); normal = a
-    valid AR, not a long-gap return, more than NORMAL_EXCL trading days from every political date."""
+def normal_days(panels, fits, end=SAMPLE_END):
+    """One-day AR of every trading day from EVENTS_FROM to `end` (model fitted around that day); normal = a valid AR,
+    not a long-gap return, more than NORMAL_EXCL trading days from every political date."""
     rows = []
     for c, p in panels.items():
         ar = ar_paths(p, fits[c], np.arange(len(p)), [0])[:, 0]
         rows.append(pd.DataFrame({"country": c, "date": p.index, "day_class": p["day_class"], "ar": ar,
                                   "normal": np.isfinite(ar) & ~p["long_gap"] & (p["pol_dist"] > NORMAL_EXCL)})
-                    [(p.index >= EVENTS_FROM) & (p.index <= SAMPLE_END)])
+                    [(p.index >= EVENTS_FROM) & (p.index <= end)])
     return pd.concat(rows, ignore_index=True)
 
 
