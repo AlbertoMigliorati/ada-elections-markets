@@ -18,4 +18,5 @@ T1 after the sample without PRT and FRA,17.0,-0.0387642766336178,0.5688431156884
 "T1 after the sample, mean over countries of the country mean z",12.0,0.3856511239265,0.0495950404959504,concentrated in PRT,-0.0626154048537099,0.7890960175312663,0.0016245057240001,,,,,,,,
 T1 after the sample without ISR,20.0,0.2778185197793213,0.1064893510648935,,,,,,,,,,,,
 T1 after the sample without R_drop rows,22.0,0.1589974417112242,0.2314768523147685,,,,,,,,,,,,
+"T1 after the sample, pool of +-1460 days (secondary, added after the first run)",26.0,0.2665683580903414,0.0878912108789121,"secondary, changes no reading",,,-0.000518028501773,,,,,,,,
 after the sample: mean z of vote crises - other crises,23.0,0.863726227928671,,not testable (fewer than 5 crises in a group),-0.0251049080283113,1.454690730879092,,,,,,,,,3.0
