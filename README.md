@@ -30,7 +30,7 @@ move it most? 23 democracies, events from 1997 to June 2023.
 | `code/helpers.py` | Paths, every setting of the analysis, data loaders |
 | `code/analysis.py` | Functions used by the notebooks |
 | `data/` | Hand-coded inputs: `crises.csv`, `coding_rules.md`, `robustness_sets.csv`, `trigger_recheck.csv`, `events_2023_2026.csv` and `elections_2023_2026.csv` (after the sample); `index_manifest.csv`, `download_log.csv` |
-| `figures/` | Figures (PNG) and tables (CSV) of the paper, as produced by 08 |
+| `figures/` | Figures (PNG) and tables (CSV and LaTeX) of the paper, as produced by 08 |
 
 `data/raw/` (licensed data) and `data/derived/` (intermediate files) are not in the repository.
 
@@ -41,6 +41,10 @@ move it most? 23 democracies, events from 1997 to June 2023.
    ```
    for nb in code/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb" --ExecutePreprocessor.timeout=-1; done
    ```
+3. Running time and resources: about 6.5 minutes for 01 to 08 on the course workspace (Nuvolos), with the raw files
+   in `data/raw/`; most of it is 06 (about 4 minutes) and 05 (about 1 minute), every other notebook takes seconds.
+   Nothing beyond the workspace is needed (no GPU, no credentials, no other licences). Without the raw files, 01 also
+   needs internet access to download ParlGov and the Yahoo Finance series, which adds the download time.
 
 The raw data are not distributed. 01 downloads them again into `data/raw/`; the series on Yahoo Finance are revised
 over time, so a new download can differ slightly from ours (vintage 19 November 2026, hashes in
